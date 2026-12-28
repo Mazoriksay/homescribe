@@ -431,6 +431,75 @@ describe('OpenAiSummarizer', () => {
     expect(fake.received.length).toBeGreaterThan(2);
   });
 
+  it('asks Ollama for a JSON schema reply on the OpenAI endpoint when ollamaFormat is set', async () => {
+    const fake = await startFakeOpenAi((_, res) =>
+      res.setHeader('content-type', 'application/json').end(JSON.stringify(chatReply(good))),
+    );
+    closers.push(fake.close);
+    const summarizer = new OpenAiSummarizer({
+      baseUrl: fake.baseUrl,
+      model: 'qwen3',
+      apiKey: null,
+      timeoutMs: 5000,
+      chunkChars: 10_000,
+      ollamaFormat: true,
+    });
+    await summarizer.summarize({ text: 'Short note.', language: 'en' });
+    const body = fake.received[0]!.json as Record<string, unknown>;
+    expect(body).toMatchObject({
+      response_format: {
+        type: 'json_schema',
+        json_schema: expect.objectContaining({
+          schema: expect.objectContaining({ required: ['summary', 'actionItems'] }),
+        }),
+      },
+    });
+  });
+
+  it('sends format on native Ollama chat and leaves non-Ollama bodies untouched', async () => {
+    const nativeFake = await startFakeOpenAi((_, res) =>
+      res.setHeader('content-type', 'application/json').end(
+        JSON.stringify({
+          message: { role: 'assistant', content: good },
+          done: true,
+          done_reason: 'stop',
+        }),
+      ),
+    );
+    closers.push(nativeFake.close);
+    const nativeSummarizer = new OpenAiSummarizer({
+      baseUrl: nativeFake.baseUrl,
+      model: 'qwen3',
+      apiKey: null,
+      timeoutMs: 5000,
+      chunkChars: 10_000,
+      ollamaContext: 8192,
+      ollamaFormat: async () => true,
+    });
+    await nativeSummarizer.summarize({ text: 'Note.', language: 'en' });
+    expect(nativeFake.received[0]).toMatchObject({ url: '/api/chat' });
+    const nativeBody = nativeFake.received[0]!.json as Record<string, unknown>;
+    expect(nativeBody.format).toMatchObject({ required: ['summary', 'actionItems'] });
+    expect(nativeBody).not.toHaveProperty('response_format');
+
+    const plainFake = await startFakeOpenAi((_, res) =>
+      res.setHeader('content-type', 'application/json').end(JSON.stringify(chatReply(good))),
+    );
+    closers.push(plainFake.close);
+    const plain = new OpenAiSummarizer({
+      baseUrl: plainFake.baseUrl,
+      model: 'other',
+      apiKey: null,
+      timeoutMs: 5000,
+      chunkChars: 10_000,
+      ollamaFormat: false,
+    });
+    await plain.summarize({ text: 'Note.', language: 'en' });
+    const plainBody = plainFake.received[0]!.json as Record<string, unknown>;
+    expect(plainBody).not.toHaveProperty('format');
+    expect(plainBody).not.toHaveProperty('response_format');
+  });
+
   it('maps HTTP errors, refused connections and timeouts', async () => {
     const failing = await startFakeOpenAi((_, res) => res.writeHead(404).end('model not found'));
     closers.push(failing.close);

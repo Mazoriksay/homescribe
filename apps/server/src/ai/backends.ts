@@ -3,6 +3,7 @@ import type { AiBackends } from '../jobs/runner';
 import type { ChunkPlan } from '../stt/chunks';
 import { OpenAiSummarizer } from '../llm/openai-summarizer';
 import { OpenAiTranscriber } from '../stt/openai-transcriber';
+import { isOllama } from './memory';
 import type { LlmContextService } from './context';
 import type { AiSettingsService } from './settings';
 
@@ -54,6 +55,7 @@ export function createAiBackends(
         // A chosen window goes to Ollama's own API; the part size follows it (SPEC.md §7.5).
         ollamaContext: context?.chosen() ?? null,
         window: context ? () => context.window() : undefined,
+        ollamaFormat: s.mode === 'local' ? () => isOllama(s.baseUrl, s.apiKey) : false,
       });
     },
   };

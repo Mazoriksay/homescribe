@@ -20,7 +20,17 @@ export interface OpenAiSummarizerOptions {
   window?: () => Promise<number>;
   /** Waits before the 2nd and 3rd try on HTTP 429/503 without Retry-After. */
   busyRetryDelaysMs?: number[];
+  ollamaFormat?: boolean | (() => boolean | Promise<boolean>);
 }
+
+const SUMMARY_FORMAT_SCHEMA = {
+  type: 'object',
+  properties: {
+    summary: { type: 'string' },
+    actionItems: { type: 'array', items: { type: 'string' } },
+  },
+  required: ['summary', 'actionItems'],
+} as const;
 
 const BUSY_RETRY_DELAYS_MS = [5_000, 15_000];
 const MAX_RETRY_AFTER_MS = 60_000;
@@ -189,6 +199,7 @@ export class OpenAiSummarizer implements Summarizer {
   readonly model: string;
   /** Part size of the summary in progress. */
   private chunkChars = 4000;
+  private ollamaFormatChecked: Promise<boolean> | null = null;
 
   constructor(private readonly options: OpenAiSummarizerOptions) {
     this.model = options.model;
@@ -451,6 +462,7 @@ export class OpenAiSummarizer implements Summarizer {
     signal?: AbortSignal,
   ): Promise<{ content: string; finishReason: string | null }> {
     const native = Boolean(this.options.ollamaContext);
+    const ollamaFormat = await this.useOllamaFormat();
     const url = new URL(`${this.options.baseUrl}${native ? '/api/chat' : '/v1/chat/completions'}`);
     const timer = withTimeout(this.options.timeoutMs, signal);
     const { status, body, headers } = await httpRequest(url, {
@@ -467,8 +479,22 @@ export class OpenAiSummarizer implements Summarizer {
               messages,
               stream: false,
               options: { num_ctx: this.options.ollamaContext, temperature: 0.2 },
+              ...(ollamaFormat ? { format: SUMMARY_FORMAT_SCHEMA } : {}),
             }
-          : { model: this.options.model, messages, temperature: 0.2, stream: false },
+          : {
+              model: this.options.model,
+              messages,
+              temperature: 0.2,
+              stream: false,
+              ...(ollamaFormat
+                ? {
+                    response_format: {
+                      type: 'json_schema',
+                      json_schema: { name: 'homescribe_summary', schema: SUMMARY_FORMAT_SCHEMA },
+                    },
+                  }
+                : {}),
+            },
       ),
       signal: timer.signal,
       limit: 8 * 1024 * 1024,
@@ -513,5 +539,19 @@ export class OpenAiSummarizer implements Summarizer {
     if (!parsed.success) throw new LlmError('LLM_FAILED', 'Unexpected response shape');
     const [choice] = parsed.data.choices;
     return { content: choice!.message.content ?? '', finishReason: choice!.finish_reason ?? null };
+  }
+
+  private useOllamaFormat(): Promise<boolean> {
+    if (!this.ollamaFormatChecked) {
+      const setting = this.options.ollamaFormat;
+      this.ollamaFormatChecked =
+        typeof setting === 'function'
+          ? Promise.resolve()
+              .then(() => setting())
+              .then(Boolean)
+              .catch(() => false)
+          : Promise.resolve(Boolean(setting));
+    }
+    return this.ollamaFormatChecked;
   }
 }
