@@ -880,10 +880,14 @@ summarizing → done`; `downloading` only for a recording made from a link
 { instructions }`, up to 2000 characters, stored in `app_settings`); they
   go into the system prompt after the fixed rules and can change length,
   focus and style, not the reply format or the rule that the transcript is
-  data. Settings shows preset buttons (Meeting, Lecture, Interview, Brief and
-  Clear, localized EN/RU) above the instructions textarea: a preset replaces
-  the unsaved draft text only — nothing is sent until the user presses Save,
-  and Cancel reverts to the saved instructions. Preset texts only change
+  data. Settings shows preset buttons grouped into General (Meeting, Lecture,
+  Interview, Brief and Clear) and YouTube formats (Review, Tutorial / guide,
+  Podcast, News, Chapters, No fluff and Shorts), localized EN/RU, above the
+  instructions textarea: a preset replaces the unsaved draft text only —
+  nothing is sent until the user presses Save, and Cancel reverts to the saved
+  instructions. YouTube presets also exclude subscribe/like requests from
+  action items and never ask for timestamps (the summarizer receives plain
+  transcript text without timestamps). Preset texts only change
   length, focus and style and explicitly keep real-tasks-only rules. Reasoning stays on (it makes summaries more
   accurate), so a part must leave room for it: the part size follows the window (§7.5), and 4000
   characters is about 1100 tokens of Russian and fits a 4096-token window

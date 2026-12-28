@@ -194,6 +194,8 @@ export const en = {
     'For example: write in more detail, quote key phrases, add a section on risks.',
   'settings.summaryInstructionsSaved': 'Saved. The next summaries use it.',
   'settings.presets': 'Instruction presets',
+  'settings.presetGroup.general': 'General',
+  'settings.presetGroup.youtube': 'YouTube formats',
   'settings.preset.meeting': 'Meeting',
   'settings.preset.meetingText':
     'Structure summary Markdown as a short overview paragraph of decisions, then bullets of key facts with names and numbers, then risks or open questions only if actually discussed. In actionItems include only explicitly assigned tasks with owner and deadline when mentioned. Never invent tasks.',
@@ -206,6 +208,27 @@ export const en = {
   'settings.preset.brief': 'Brief',
   'settings.preset.briefText':
     'Keep summary very short: 2-3 sentences on the essence and at most 4 short bullet points with key numbers. In actionItems list at most 5 most important tasks, one short line each.',
+  'settings.preset.ytReview': 'Review',
+  'settings.preset.ytReviewText':
+    'This is a YouTube review. Structure summary as a review: first paragraph with the verdict (who should and should not get it), then Markdown sections "Pros" and "Cons" as bullet lists with only what the author actually said, then specs, prices and competitor comparisons with exact numbers and product names. End with who it fits best. Never invent specs or timestamps. In actionItems include only explicitly assigned real tasks, never subscribe or like requests, otherwise an empty array.',
+  'settings.preset.ytTutorial': 'Tutorial / guide',
+  'settings.preset.ytTutorialText':
+    'This is a YouTube tutorial or how-to video. Write summary with a one-sentence outcome for the viewer, then a numbered list of steps in order with commands, tools and exact settings in backticks when mentioned, then a section on pitfalls and tips that were actually named. Never invent commands or timestamps. In actionItems put only explicitly assigned real tasks, never subscribe or like requests, otherwise an empty array.',
+  'settings.preset.ytPodcast': 'Podcast',
+  'settings.preset.ytPodcastText':
+    'This is a podcast or talk video from YouTube. Start summary with 2-3 sentences on the main idea, then the topics in the order discussed (bold topic names or Markdown subheadings with key arguments, examples and numbers), then disagreements or open questions and each participant position, plus books, films, services and names mentioned. Give 2-4 verbatim quotes on separate lines starting with Quote:. Do not invent timestamps. In actionItems only explicitly assigned real tasks, otherwise an empty array.',
+  'settings.preset.ytNews': 'News',
+  'settings.preset.ytNewsText':
+    'This is a news or analysis video from YouTube. Start summary with what happened, who is involved, when and where (only from the transcript), then a "Known facts" bullet list with figures and cause-and-effect links, a separate "Author opinion and commentary" section, and a closing "What next" part with scenarios the author named. Keep facts apart from opinions, add no outside facts or timestamps. In actionItems only explicitly assigned real tasks, otherwise an empty array.',
+  'settings.preset.ytChapters': 'Chapters',
+  'settings.preset.ytChaptersText':
+    'Split summary into 4-8 thematic chapters of the video in the order they appear in the transcript: each chapter gets a level-3 Markdown heading (### Chapter title) followed by 2-4 concise bullet points with its key facts, numbers and examples. Put one sentence on the overall topic before the chapters. Do not add timestamps or seconds: they are not in the transcript. Merge repeated digressions. In actionItems only explicitly assigned real tasks, otherwise an empty array.',
+  'settings.preset.ytNoFluff': 'No fluff',
+  'settings.preset.ytNoFluffText':
+    'This is a long video, stream or gameplay VOD. Give a dense no-fluff digest: one paragraph with the main takeaway and then 6-10 bullet points with the most important ideas, decisions, events and facts with numbers, each bullet adding new detail and no repetition. Skip greetings, sign-offs, subscribe and like requests, sponsor ads, off-topic tangents and repeated explanations. Do not invent timestamps. In actionItems only explicitly assigned real tasks, otherwise an empty array.',
+  'settings.preset.ytShorts': 'Shorts',
+  'settings.preset.ytShortsText':
+    'This is a short YouTube Shorts video. Make summary very concise: 1-2 sentences with the main tip, idea or result and up to 3 short bullet points with concrete numbers, names or steps. No intro or filler. In actionItems at most 3 concrete actions the video directly asks the viewer to do (never like or subscribe), otherwise an empty array.',
   'settings.preset.clear': 'Clear',
   'settings.updates.title': 'Updates',
   'settings.updates.check': 'Check for updates',
