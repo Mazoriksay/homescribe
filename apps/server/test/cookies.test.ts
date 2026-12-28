@@ -88,7 +88,9 @@ describe('YouTube cookies API', () => {
     // Only youtube.com reaches the file, readable by the server user only.
     const text = await readFile(t.config.ytdlp.cookiesFile, 'utf8');
     expect(text).not.toContain('google-only');
-    expect((await stat(t.config.ytdlp.cookiesFile)).mode & 0o777).toBe(0o600);
+    if (process.platform !== 'win32') {
+      expect((await stat(t.config.ytdlp.cookiesFile)).mode & 0o777).toBe(0o600);
+    }
   });
 
   it('never returns cookie values or the token', async () => {

@@ -22,7 +22,12 @@ export interface DiscoveryOptions {
  * resolve (an `ollama` service that is not running) can hold Node's few DNS
  * threads for seconds: per-port lookups would then run out of time.
  */
-export async function resolveHost(host: string, timeoutMs: number): Promise<string | null> {
+export async function resolveHost(
+  host: string,
+  timeoutMs: number,
+  lookupAll: (hostname: string) => Promise<{ address: string; family: number }[]> = (hostname) =>
+    lookup(hostname, { all: true }),
+): Promise<string | null> {
   const bare = host.replace(/^\[|\]$/g, '');
   if (net.isIP(bare)) return host;
   let timer: NodeJS.Timeout | undefined;
@@ -30,7 +35,7 @@ export async function resolveHost(host: string, timeoutMs: number): Promise<stri
     timer = setTimeout(() => resolve(null), timeoutMs);
   });
   try {
-    const addresses = await Promise.race([lookup(bare, { all: true }).catch(() => null), timeout]);
+    const addresses = await Promise.race([lookupAll(bare).catch(() => null), timeout]);
     const best = addresses?.find((a) => a.family === 4) ?? addresses?.[0];
     if (!best) return null;
     return best.family === 6 ? `[${best.address}]` : best.address;

@@ -9,7 +9,7 @@ describe('loadConfig', () => {
     const config = loadConfig({}, root);
     expect(config.host).toBe('0.0.0.0');
     expect(config.port).toBe(8080);
-    expect(config.dataDir).toBe(path.join(root, 'data'));
+    expect(config.dataDir).toBe(path.resolve(root, 'data'));
     expect(config.maxUploadBytes).toBe(2048 * 1024 * 1024);
     expect(config.allowedNetworks).toContain('192.168.0.0/16');
     expect(config.stt).toEqual({
@@ -22,8 +22,8 @@ describe('loadConfig', () => {
       vadFilter: true,
       batched: false,
     });
-    expect(config.webDistDir).toBe(path.join(root, 'apps/web/dist'));
-    expect(config.extensionDir).toBe(path.join(root, 'apps/extension'));
+    expect(config.webDistDir).toBe(path.resolve(root, 'apps/web/dist'));
+    expect(config.extensionDir).toBe(path.resolve(root, 'apps/extension'));
     expect(config.version).toBe('0.0.0');
     expect(config.frameAncestors).toEqual([]);
     expect(config.llm).toEqual({
@@ -39,7 +39,7 @@ describe('loadConfig', () => {
     expect(config.ytdlp).toEqual({
       path: 'yt-dlp',
       autoUpdate: true,
-      cookiesFile: '/srv/app/data/cookies.txt',
+      cookiesFile: path.resolve(root, 'data', 'cookies.txt'),
       timeoutMs: 7_200_000,
       allowPrivate: false,
     });
@@ -57,7 +57,7 @@ describe('loadConfig', () => {
     });
     expect(() => loadConfig({ YTDLP_AUTO_UPDATE: 'maybe' }, root)).toThrow(/YTDLP_AUTO_UPDATE/);
     expect(loadConfig({ YTDLP_COOKIES_FILE: 'secrets/yt.txt' }, root).ytdlp.cookiesFile).toBe(
-      '/srv/app/secrets/yt.txt',
+      path.resolve(root, 'secrets/yt.txt'),
     );
   });
 
@@ -121,7 +121,7 @@ describe('loadConfig', () => {
       root,
     );
     expect(config.port).toBe(9000);
-    expect(config.dataDir).toBe('/var/lib/homescribe');
+    expect(config.dataDir).toBe(path.resolve('/var/lib/homescribe'));
     expect(config.allowedNetworks).toEqual(['10.1.0.0/16', '::1/128']);
     expect(config.stt.baseUrl).toBe('http://gpu-box:8000');
     expect(config.stt.language).toBe('ru');

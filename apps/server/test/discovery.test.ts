@@ -70,7 +70,9 @@ describe('discoverServers', () => {
     expect(await resolveHost('localhost', 1000)).toBe('127.0.0.1');
     expect(await resolveHost('[::1]', 1000)).toBe('[::1]');
     expect(await resolveHost('10.0.0.5', 1000)).toBe('10.0.0.5');
-    expect(await resolveHost('no-such-host.invalid', 1000)).toBeNull();
+    expect(
+      await resolveHost('no-such-host.invalid', 1000, () => Promise.reject(new Error('ENOTFOUND'))),
+    ).toBeNull();
   });
 
   it('finds a real server on a local port', async () => {

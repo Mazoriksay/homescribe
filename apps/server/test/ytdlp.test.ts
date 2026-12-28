@@ -8,7 +8,7 @@ import {
   DownloadCookiesExpiredError,
   DownloadError,
 } from '../src/media/downloader';
-import { YtDlpDownloader } from '../src/media/ytdlp';
+import { run, YtDlpDownloader } from '../src/media/ytdlp';
 
 /**
  * A stand-in yt-dlp: records its arguments and behaves by URL. Output lines
@@ -70,14 +70,29 @@ console.log('[hs-done] ' + JSON.stringify({ filepath: file, ext: 'webm', title: 
 describe('YtDlpDownloader (fake executable)', () => {
   let dir: string;
   let bin: string;
+  let script: string;
   let argsFile: string;
+
+  class FakeBinDownloader extends YtDlpDownloader {
+    constructor(cookiesFile: string | null = null) {
+      super(bin, cookiesFile, (calledBin, args, signal, onLine) =>
+        calledBin === bin
+          ? run(process.execPath, [script, ...args], signal, onLine)
+          : run(calledBin, args, signal, onLine),
+      );
+    }
+  }
 
   beforeAll(async () => {
     dir = await mkdtemp(path.join(os.tmpdir(), 'homescribe-ytdlp-'));
     bin = path.join(dir, 'yt-dlp');
+    script = path.join(dir, 'fake-ytdlp.cjs');
     argsFile = path.join(dir, 'args.json');
-    await writeFile(bin, FAKE);
-    await chmod(bin, 0o755);
+    await writeFile(script, FAKE.replace(/^#!.*\n/, ''));
+    if (process.platform !== 'win32') {
+      await writeFile(bin, FAKE);
+      await chmod(bin, 0o755);
+    }
     process.env.FAKE_YTDLP_ARGS = argsFile;
   });
 
@@ -94,7 +109,7 @@ describe('YtDlpDownloader (fake executable)', () => {
   it('downloads best audio of one video with the safety options, and reports progress', async () => {
     const out = await target('ok');
     const progress: number[] = [];
-    const file = await new YtDlpDownloader(bin).download('https://www.youtube.com/watch?v=x', {
+    const file = await new FakeBinDownloader().download('https://www.youtube.com/watch?v=x', {
       dir: out,
       maxBytes: 1_000_000,
       onProgress: (ratio) => progress.push(ratio),
@@ -117,7 +132,7 @@ describe('YtDlpDownloader (fake executable)', () => {
   });
 
   it('passes on the yt-dlp error line', async () => {
-    const error = await new YtDlpDownloader(bin)
+    const error = await new FakeBinDownloader()
       .download('https://www.youtube.com/watch?v=unavailable', {
         dir: await target('e'),
         maxBytes: 10,
@@ -131,7 +146,7 @@ describe('YtDlpDownloader (fake executable)', () => {
     const out = await target('bot');
     const cookies = path.join(dir, 'cookies.txt');
     await writeFile(cookies, '# Netscape HTTP Cookie File\n');
-    const error = await new YtDlpDownloader(bin, cookies)
+    const error = await new FakeBinDownloader(cookies)
       .download('https://www.youtube.com/watch?v=bot', { dir: out, maxBytes: 10 })
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(DownloadBlockedError);
@@ -143,12 +158,12 @@ describe('YtDlpDownloader (fake executable)', () => {
   it('tells stale cookies apart from no cookies', async () => {
     const cookies = path.join(dir, 'stale-cookies.txt');
     await writeFile(cookies, '# Netscape HTTP Cookie File\n');
-    const withCookies = await new YtDlpDownloader(bin, cookies)
+    const withCookies = await new FakeBinDownloader(cookies)
       .download('https://www.youtube.com/watch?v=stale', { dir: await target('s1'), maxBytes: 10 })
       .catch((e: unknown) => e);
     expect(withCookies).toBeInstanceOf(DownloadCookiesExpiredError);
     // Without a cookies file the same answer is just the sign-in wall.
-    const without = await new YtDlpDownloader(bin)
+    const without = await new FakeBinDownloader()
       .download('https://www.youtube.com/watch?v=stale', { dir: await target('s2'), maxBytes: 10 })
       .catch((e: unknown) => e);
     expect(without).toBeInstanceOf(DownloadBlockedError);
@@ -161,18 +176,14 @@ describe('YtDlpDownloader (fake executable)', () => {
       await writeFile(file, text);
       return file;
     };
-    expect(await new YtDlpDownloader(bin, await write('good.txt', 'fresh')).checkCookies()).toBe(
-      'ok',
-    );
-    expect(await new YtDlpDownloader(bin, await write('old.txt', 'stale')).checkCookies()).toBe(
+    expect(await new FakeBinDownloader(await write('good.txt', 'fresh')).checkCookies()).toBe('ok');
+    expect(await new FakeBinDownloader(await write('old.txt', 'stale')).checkCookies()).toBe(
       'expired',
     );
-    expect(await new YtDlpDownloader(bin, await write('net.txt', 'offline')).checkCookies()).toBe(
+    expect(await new FakeBinDownloader(await write('net.txt', 'offline')).checkCookies()).toBe(
       'unknown',
     );
-    expect(await new YtDlpDownloader(bin, path.join(dir, 'none.txt')).checkCookies()).toBe(
-      'unknown',
-    );
+    expect(await new FakeBinDownloader(path.join(dir, 'none.txt')).checkCookies()).toBe('unknown');
     const args = JSON.parse(await readFile(argsFile, 'utf8')) as string[];
     expect(args).toEqual(expect.arrayContaining(['--simulate', '--cookies']));
     // yt-dlp got a copy, never the stored file.
@@ -180,7 +191,7 @@ describe('YtDlpDownloader (fake executable)', () => {
   });
 
   it('runs without cookies when the file does not exist', async () => {
-    await new YtDlpDownloader(bin, path.join(dir, 'missing.txt')).download('https://x.example/a', {
+    await new FakeBinDownloader(path.join(dir, 'missing.txt')).download('https://x.example/a', {
       dir: await target('nc'),
       maxBytes: 10,
     });
@@ -190,7 +201,7 @@ describe('YtDlpDownloader (fake executable)', () => {
 
   it('explains a file over the size limit', async () => {
     await expect(
-      new YtDlpDownloader(bin).download('https://x.example/huge', {
+      new FakeBinDownloader().download('https://x.example/huge', {
         dir: await target('h'),
         maxBytes: 10,
       }),
@@ -199,7 +210,7 @@ describe('YtDlpDownloader (fake executable)', () => {
 
   it('refuses a result outside the download directory', async () => {
     await expect(
-      new YtDlpDownloader(bin).download('https://x.example/escape', {
+      new FakeBinDownloader().download('https://x.example/escape', {
         dir: await target('x'),
         maxBytes: 10,
       }),
@@ -207,7 +218,7 @@ describe('YtDlpDownloader (fake executable)', () => {
   });
 
   it('checks availability and self-updates', async () => {
-    const downloader = new YtDlpDownloader(bin);
+    const downloader = new FakeBinDownloader();
     expect(await downloader.available()).toBe(true);
     expect(await downloader.selfUpdate()).toContain('up to date');
     expect(await new YtDlpDownloader('/nonexistent/yt-dlp').available()).toBe(false);
