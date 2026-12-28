@@ -14,6 +14,9 @@ source of truth for the version.
   Works with speaches and Ollama; with "take turns" on, the other model
   leaves first. speaches still lets Whisper go after `STT_MODEL_TTL`, Ollama
   keeps the model for ten minutes.
+- Instruction presets in Settings → Summaries: Meeting, Lecture, Interview
+  and Brief templates plus Clear fill the instructions draft in English or
+  Russian for review before Save.
 
 ### Changed
 

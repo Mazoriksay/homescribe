@@ -2,8 +2,16 @@ import { SUMMARY_INSTRUCTIONS_MAX_LENGTH } from '@homescribe/shared';
 import { Button, Input } from 'antd';
 import { useId, useState } from 'react';
 import { useGetSummarySettingsQuery, useSaveSummarySettingsMutation } from '../../api/api';
+import type { MessageKey } from '../../i18n/en';
 import { useT } from '../../i18n/useT';
 import styles from './Settings.module.css';
+
+const PRESETS: { label: MessageKey; text: MessageKey }[] = [
+  { label: 'settings.preset.meeting', text: 'settings.preset.meetingText' },
+  { label: 'settings.preset.lecture', text: 'settings.preset.lectureText' },
+  { label: 'settings.preset.interview', text: 'settings.preset.interviewText' },
+  { label: 'settings.preset.brief', text: 'settings.preset.briefText' },
+];
 
 /** The user's own additions to the summary prompt (SPEC.md §8). */
 export function SummaryInstructions() {
@@ -22,6 +30,31 @@ export function SummaryInstructions() {
       <h3 className={styles.subheading}>
         <label htmlFor={`${id}-text`}>{t('settings.summaryInstructions')}</label>
       </h3>
+      <div className={styles.presetRow} role="group" aria-label={t('settings.presets')}>
+        {PRESETS.map((preset) => (
+          <button
+            key={preset.text}
+            type="button"
+            className="btn-quiet"
+            onClick={() => {
+              setDraft(t(preset.text));
+              reset();
+            }}
+          >
+            {t(preset.label)}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="btn-quiet"
+          onClick={() => {
+            setDraft('');
+            reset();
+          }}
+        >
+          {t('settings.preset.clear')}
+        </button>
+      </div>
       <Input.TextArea
         id={`${id}-text`}
         value={text}

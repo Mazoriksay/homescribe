@@ -193,6 +193,20 @@ export const en = {
   'settings.summaryInstructionsExample':
     'For example: write in more detail, quote key phrases, add a section on risks.',
   'settings.summaryInstructionsSaved': 'Saved. The next summaries use it.',
+  'settings.presets': 'Instruction presets',
+  'settings.preset.meeting': 'Meeting',
+  'settings.preset.meetingText':
+    'Structure summary Markdown as a short overview paragraph of decisions, then bullets of key facts with names and numbers, then risks or open questions only if actually discussed. In actionItems include only explicitly assigned tasks with owner and deadline when mentioned. Never invent tasks.',
+  'settings.preset.lecture': 'Lecture',
+  'settings.preset.lectureText':
+    'Write summary as study notes: 2-3 short sentences on the core idea, then grouped bullets with definitions, concepts, formulas, examples and numbers. Skip rhetorical digressions. Leave actionItems as an empty array unless the speaker explicitly assigns concrete homework.',
+  'settings.preset.interview': 'Interview',
+  'settings.preset.interviewText':
+    'Focus on concrete facts about experience, projects, technologies, quantified achievements and conditions discussed. Include short notable quotes verbatim in quotation marks on separate lines starting with Quote:. In actionItems put only real follow-up steps.',
+  'settings.preset.brief': 'Brief',
+  'settings.preset.briefText':
+    'Keep summary very short: 2-3 sentences on the essence and at most 4 short bullet points with key numbers. In actionItems list at most 5 most important tasks, one short line each.',
+  'settings.preset.clear': 'Clear',
   'settings.updates.title': 'Updates',
   'settings.updates.check': 'Check for updates',
   'settings.updates.current': 'Installed: {current}',
