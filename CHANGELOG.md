@@ -23,6 +23,13 @@ source of truth for the version.
   to-dos, calmer panels and a side-by-side summary and transcript layout on
   wide screens.
 
+### Fixed
+
+- Local Ollama summary requests now ask for a JSON schema reply (native
+  `format` or OpenAI `response_format: json_schema`, after confirming Ollama
+  once per summarizer), reducing malformed JSON failures (`LLM_BAD_REPLY`).
+  Cloud and other OpenAI-compatible servers keep the previous request.
+
 ## [0.3.5] - 2026-10-09
 
 ### Fixed
