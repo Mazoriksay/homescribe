@@ -5,6 +5,7 @@ import {
   parseSummaryReply,
   retryAfterMs,
   splitText,
+  summaryOutputTokenBudget,
 } from '../src/llm/openai-summarizer';
 import { chatReply, startFakeOpenAi } from './support/fake-openai';
 
@@ -425,7 +426,7 @@ describe('OpenAiSummarizer', () => {
     expect(fake.received[0]!.json).toMatchObject({
       model: 'gemma',
       stream: false,
-      options: { num_ctx: 16384 },
+      options: { num_ctx: 16384, num_predict: expect.any(Number) },
     });
     // Cut off once: halved, then merged.
     expect(fake.received.length).toBeGreaterThan(2);
@@ -543,5 +544,45 @@ describe('OpenAiSummarizer', () => {
     await expect(
       make(silent.baseUrl, { timeoutMs: 150 }).summarize({ text: 'x', language: null }),
     ).rejects.toMatchObject({ code: 'LLM_TIMEOUT' });
+  });
+
+  it('caps Ollama output tokens by window budget and leaves non-Ollama requests unchanged', async () => {
+    expect(summaryOutputTokenBudget(4096, 4100)).toBe(
+      Math.floor((4096 - Math.ceil(4100 / 3.3) - 350) * 0.75),
+    );
+    expect(summaryOutputTokenBudget(16384, 4100)).toBe(4096);
+    expect(summaryOutputTokenBudget(2048, 4000)).toBe(1024);
+
+    const local = await startFakeOpenAi((_, res) =>
+      res.setHeader('content-type', 'application/json').end(JSON.stringify(chatReply(good))),
+    );
+    closers.push(local.close);
+    const localSummarizer = new OpenAiSummarizer({
+      baseUrl: local.baseUrl,
+      model: 'qwen3',
+      apiKey: null,
+      timeoutMs: 5000,
+      chunkChars: 4100,
+      ollamaFormat: true,
+      window: async () => 16384,
+    });
+    await localSummarizer.summarize({ text: 'Short note.', language: 'en' });
+    const localBody = local.received[0]!.json as { max_tokens?: number };
+    expect(localBody.max_tokens).toBe(summaryOutputTokenBudget(16384, 4100));
+
+    const other = await startFakeOpenAi((_, res) =>
+      res.setHeader('content-type', 'application/json').end(JSON.stringify(chatReply(good))),
+    );
+    closers.push(other.close);
+    const otherSummarizer = new OpenAiSummarizer({
+      baseUrl: other.baseUrl,
+      model: 'gpt',
+      apiKey: null,
+      timeoutMs: 5000,
+      chunkChars: 4100,
+      ollamaFormat: false,
+    });
+    await otherSummarizer.summarize({ text: 'Short note.', language: 'en' });
+    expect((other.received[0]!.json as Record<string, unknown>).max_tokens).toBeUndefined();
   });
 });
