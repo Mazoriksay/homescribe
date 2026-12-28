@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-28
+
 ### Added
 
 - YouTube format presets in Settings → Summaries, grouped apart from the
