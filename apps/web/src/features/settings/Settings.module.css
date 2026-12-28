@@ -94,6 +94,12 @@
   width: min(100%, 320px);
 }
 
+.presetRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 /* Less common ways, folded until asked for. */
 .more > summary {
   display: flex;

@@ -220,6 +220,38 @@ describe('SettingsPage', () => {
     expect(await put.json()).toEqual({ instructions: 'Quote key phrases.' });
   });
 
+  it('fills an instruction preset into the draft and saves it only on Save', async () => {
+    const fetchMock = mockApi([
+      { path: `${API_PREFIX}/settings/ai`, body: settings },
+      { path: `${API_PREFIX}/settings/summary`, body: { instructions: 'Existing custom note' } },
+      {
+        method: 'PUT',
+        path: `${API_PREFIX}/settings/summary`,
+        body: { instructions: 'saved' },
+      },
+    ]);
+    renderPage(<SettingsPage />);
+    const field = (await screen.findByLabelText(
+      'Your instructions for summaries',
+    )) as HTMLTextAreaElement;
+    expect(field.value).toBe('Existing custom note');
+    const part = field.closest('div')!.parentElement!;
+    fireEvent.click(within(part).getByRole('button', { name: 'Lecture' }));
+    expect(field.value).not.toBe('Existing custom note');
+    expect(field.value.toLowerCase()).toContain('actionitems');
+    expect(fetchMock.mock.calls.some(([r]) => (r as Request).method === 'PUT')).toBe(false);
+
+    const draftText = field.value;
+    fireEvent.click(within(part).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([r]) => (r as Request).method === 'PUT')).toBe(true),
+    );
+    const put = fetchMock.mock.calls
+      .map(([r]) => r as Request)
+      .find((r) => r.method === 'PUT' && r.url.endsWith('/settings/summary'))!;
+    expect(await put.json()).toEqual({ instructions: draftText });
+  });
+
   it('checks for updates only when asked', async () => {
     const fetchMock = mockApi([
       { path: `${API_PREFIX}/settings/ai`, body: settings },
