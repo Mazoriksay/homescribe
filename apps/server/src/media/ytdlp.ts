@@ -31,7 +31,7 @@ interface RunResult {
   stderr: string;
 }
 
-function run(
+export function run(
   bin: string,
   args: string[],
   signal?: AbortSignal,
@@ -87,16 +87,19 @@ const exists = (file: string) =>
  * capped, no config files, URL after "--", arguments as an array. Option
  * names follow the yt-dlp README.
  */
+export type YtDlpRunner = typeof run;
+
 export class YtDlpDownloader implements MediaDownloader {
   constructor(
     private readonly bin: string,
     /** A Netscape cookies.txt passed to yt-dlp when the file exists. */
     private readonly cookiesFile: string | null = null,
+    private readonly runner: YtDlpRunner = run,
   ) {}
 
   async available(): Promise<boolean> {
     try {
-      return (await run(this.bin, ['--version'])).code === 0;
+      return (await this.runner(this.bin, ['--version'])).code === 0;
     } catch {
       return false;
     }
@@ -133,7 +136,7 @@ export class YtDlpDownloader implements MediaDownloader {
     let done: z.infer<typeof doneSchema> | null = null;
     let result: RunResult;
     try {
-      result = await run(this.bin, args, signal, (line) => {
+      result = await this.runner(this.bin, args, signal, (line) => {
         if (line.startsWith(PROGRESS)) {
           const [downloaded, total, estimate] = line.slice(PROGRESS.length).trim().split(' ');
           const size = Number(total) || Number(estimate);
@@ -191,7 +194,7 @@ export class YtDlpDownloader implements MediaDownloader {
       const copy = path.join(dir, 'cookies.txt');
       await copyFile(this.cookiesFile, copy);
       const timeout = AbortSignal.timeout(90_000);
-      const result = await run(
+      const result = await this.runner(
         this.bin,
         ['--ignore-config', '--no-playlist', '--simulate', '--cookies', copy, '--', CHECK_URL],
         signal ? AbortSignal.any([signal, timeout]) : timeout,
@@ -208,7 +211,7 @@ export class YtDlpDownloader implements MediaDownloader {
 
   async selfUpdate(): Promise<string> {
     try {
-      const { stdout, stderr } = await run(this.bin, ['-U'], AbortSignal.timeout(120_000));
+      const { stdout, stderr } = await this.runner(this.bin, ['-U'], AbortSignal.timeout(120_000));
       return (stdout + stderr).trim().split('\n').at(-1) ?? '';
     } catch (error) {
       return error instanceof Error ? error.message : String(error);
