@@ -11,27 +11,33 @@ export function resolveTheme(
   return preference;
 }
 
-/** Mirrors the custom properties in global.css (Home Hub design system); keep both in sync. */
+/** Mirrors the custom properties in global.css (studio workbench tokens); keep both in sync. */
 export const palette = {
   light: {
-    bg: '#f4f2ed',
-    raised: '#fbfaf7',
-    hover: '#ebe8e0',
-    text: '#1d1b18',
-    faint: '#7c756a',
-    border: '#dfdad0',
-    accent: '#a8481f',
-    accentSoft: '#f1e0d5',
+    bg: '#f5f6f8',
+    raised: '#ffffff',
+    hover: '#eceff3',
+    text: '#161b22',
+    faint: '#6a7480',
+    border: '#d9dee5',
+    accent: '#1d4ed8',
+    accentSolid: '#1d4ed8',
+    accentSoft: '#e8effe',
+    danger: '#b42318',
+    ok: '#1f7a47',
   },
   dark: {
-    bg: '#151412',
-    raised: '#1d1c19',
-    hover: '#262420',
-    text: '#ece8e0',
-    faint: '#8a8378',
-    border: '#2e2c27',
-    accent: '#e38c5c',
-    accentSoft: '#3a251a',
+    bg: '#101418',
+    raised: '#171c22',
+    hover: '#20262f',
+    text: '#e8ecf1',
+    faint: '#8b96a4',
+    border: '#2a323d',
+    accent: '#6ea0ff',
+    accentSolid: '#2b63e0',
+    accentSoft: '#1b2d52',
+    danger: '#ff7b72',
+    ok: '#4cc38a',
   },
 } as const;
 
@@ -43,8 +49,10 @@ export function antdTheme(resolved: ResolvedTheme): ThemeConfig {
   return {
     algorithm: resolved === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
     token: {
-      colorPrimary: colors.accent,
+      colorPrimary: colors.accentSolid,
       colorLink: colors.accent,
+      colorError: colors.danger,
+      colorSuccess: colors.ok,
       colorBgBase: colors.bg,
       colorBgContainer: colors.raised,
       colorBgElevated: colors.raised,
@@ -55,7 +63,7 @@ export function antdTheme(resolved: ResolvedTheme): ThemeConfig {
       colorTextPlaceholder: colors.faint,
       fontFamily: bodyFontStack,
       fontSize: 15,
-      borderRadius: 8,
+      borderRadius: 6,
       // Phone first: tap targets of at least 44 px (SPEC.md §11).
       controlHeight: 44,
       controlHeightLG: 48,
@@ -69,7 +77,7 @@ export function antdTheme(resolved: ResolvedTheme): ThemeConfig {
       Segmented: {
         controlHeight: 48,
         trackBg: colors.hover,
-        itemSelectedBg: resolved === 'dark' ? colors.accentSoft : colors.raised,
+        itemSelectedBg: colors.accentSoft,
         itemSelectedColor: colors.accent,
       },
     },

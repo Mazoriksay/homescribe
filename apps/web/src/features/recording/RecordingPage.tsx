@@ -65,13 +65,15 @@ function RecordingDetails({ recording }: { recording: Recording }) {
         startAt={startAt}
         onTime={setCurrentTime}
       />
-      <SummaryView recording={recording} />
-      <TranscriptView
-        recording={recording}
-        currentTime={currentTime}
-        focusTime={startAt || null}
-        onSeek={seek}
-      />
+      <div className={styles.workbench}>
+        <SummaryView recording={recording} />
+        <TranscriptView
+          recording={recording}
+          currentTime={currentTime}
+          focusTime={startAt || null}
+          onSeek={seek}
+        />
+      </div>
     </>
   );
 }

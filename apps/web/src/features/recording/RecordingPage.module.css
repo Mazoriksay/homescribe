@@ -2,7 +2,20 @@
   display: grid;
   /* minmax(0, 1fr): wide content (segmented controls, long URLs) must not widen the page. */
   grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .workbench {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  }
 }
 
 .back {
@@ -55,9 +68,10 @@
 .status {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--bg-raised);
 }
 
 .statusRow {
@@ -72,11 +86,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-4);
-}
-
-.actions :global(.link-action[data-armed]) {
-  font-weight: 600;
+  gap: var(--space-2);
 }
 
 .hint {
@@ -87,7 +97,7 @@
 .error {
   display: grid;
   gap: var(--space-1);
-  color: var(--accent);
+  color: var(--danger);
 }
 
 .error p {
@@ -120,7 +130,7 @@
   gap: var(--space-2);
 }
 
-.titleRow > :global(.link-action) {
+.titleRow > :global(.btn-quiet) {
   flex-shrink: 0;
 }
 
@@ -131,6 +141,8 @@
 
 .audio {
   width: 100%;
+  height: 52px;
+  display: block;
 }
 
 .video {

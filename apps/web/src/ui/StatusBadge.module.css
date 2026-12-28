@@ -36,7 +36,7 @@
 
 /* Failed: a square marker and accent text. */
 .badge[data-status='failed'] {
-  color: var(--accent);
+  color: var(--danger);
 }
 
 .badge[data-status='failed'] .dot {

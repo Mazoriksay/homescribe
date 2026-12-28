@@ -77,7 +77,7 @@ export function TranscriptView({ recording, currentTime, focusTime, onSeek }: Pr
           {t('recording.transcript')}
         </h2>
         {transcript && transcript.text && typeof navigator.clipboard !== 'undefined' && (
-          <button type="button" className="link-action" onClick={() => void copy()}>
+          <button type="button" className="btn-quiet" onClick={() => void copy()}>
             {copied ? t('recording.copied') : t('recording.copy')}
           </button>
         )}
@@ -89,7 +89,7 @@ export function TranscriptView({ recording, currentTime, focusTime, onSeek }: Pr
           {exportFormats.map((format: ExportFormat) => (
             <a
               key={format}
-              className="link-action"
+              className="chip"
               href={`${apiBase}/recordings/${recording.id}/export?format=${format}&lang=${locale}`}
               download
             >

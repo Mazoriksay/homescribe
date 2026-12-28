@@ -1,8 +1,10 @@
 .section {
   display: grid;
   gap: var(--space-3);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--border);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--bg-raised);
 }
 
 .head {
@@ -13,24 +15,25 @@
 }
 
 .heading {
-  font-size: 22px;
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 650;
   letter-spacing: -0.01em;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
-/* Download links: wrap on a phone, each one a full tap target. */
 .downloads {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--space-2);
+  gap: var(--space-2);
   font-size: 14px;
   color: var(--text-muted);
 }
 
-.downloads :global(.link-action) {
-  display: inline-flex;
-  align-items: center;
+.downloads > span {
+  flex-basis: 100%;
+  font-size: 13px;
 }
 
 .placeholder {
@@ -50,18 +53,19 @@
 
 .segment {
   display: grid;
-  grid-template-columns: 5em minmax(0, 1fr);
+  grid-template-columns: 4.5em minmax(0, 1fr);
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-left: 3px solid transparent;
   border-radius: var(--radius-s);
   transition: background-color 0.15s var(--ease);
-  /* Long transcripts: let the browser skip layout for off-screen rows. */
   content-visibility: auto;
   contain-intrinsic-size: auto 48px;
 }
 
 .segment[aria-current='true'] {
   background: var(--accent-soft);
+  border-left-color: var(--accent);
 }
 
 .time {
@@ -102,6 +106,6 @@
 
 .gaps {
   margin: 0;
-  color: var(--accent);
+  color: var(--warn);
   font-size: 14px;
 }

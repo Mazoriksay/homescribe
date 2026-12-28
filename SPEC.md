@@ -1013,37 +1013,55 @@ and treats the response as untrusted input (validated with Zod).
 
 - Screens: **Library** (upload, list with status/progress, empty state),
   **Recording** (title, metadata, job status with progress or error + retry,
-  transcript with clickable timestamps). Stage 2: summary + action items,
-  search, player. Stage 3: record screen.
+  player, summary + action items and transcript with clickable timestamps).
+  Stage 3: record screen.
 - English and Russian, chosen in Settings, remembered in `localStorage`,
   first visit follows the browser language.
 - Themes: Auto / Day / Night (Auto follows `prefers-color-scheme`),
   remembered; `data-theme` is set on `<html>` before the first paint by
   `public/theme-init.js` (an external file, so the CSP needs no inline script).
-- Visual language: the **Home Hub design system**, so Homescribe looks like it
-  belongs next to the hub. Tokens live in `apps/web/src/global.css` and are
-  mirrored for Ant Design in `apps/web/src/theme/theme.ts`; change both
-  together.
-  - A reference book, not a dashboard: rows separated by hairlines, no card
-    grids, shadows, gradients or glass.
-  - One warm gray family and a single rust accent, used only for the active
-    item, links, the primary button, progress and errors-by-text; success in
-    `--ok`. State is never shown by colour alone.
-  - System fonts only: a serif for headings, a sans for text, a mono for ids,
-    models and addresses.
+- Visual language: a **studio workbench** — a precise working tool, not a
+  book page and not a generic SaaS dashboard. Tokens live in
+  `apps/web/src/global.css` and are mirrored for Ant Design in
+  `apps/web/src/theme/theme.ts`; the initial `theme-color` values in
+  `apps/web/index.html` and `public/theme-init.js` and the accent of
+  `public/favicon.svg` use the same colours; change them together.
+  - Neutral cool surfaces (`--bg`, `--bg-raised`, `--bg-hover`) separated by
+    crisp 1 px `--border` hairlines. Status, summary and transcript are
+    bordered panels (`--radius-m`, `--bg-raised`, 24 px padding, 18 px
+    headings). No shadows, gradients, glass or backdrop blur.
+  - One ink-blue accent: `--accent` for links, timestamps and selected text,
+    `--accent-solid` for primary button fills (white text ≥ 4.5:1 in both
+    themes), `--accent-soft` for active-item and active-segment tint. Red
+    `--danger` / `--danger-solid` is reserved for destructive actions and
+    failed states (`--danger-soft` hover), `--ok` marks success, `--warn`
+    marks warnings. State is never shown by colour alone.
+  - System fonts only, offline on a LAN: one sans stack (`--font-body`) for
+    headings (weight 650, tight tracking) and body, no serif; mono
+    (`--font-mono`) with `tabular-nums` for timestamps, filenames and model
+    ids. Text contrast meets WCAG AA (≥ 4.5:1).
+  - Actions are controls, not underlined prose links: `.btn-quiet` (bordered
+    secondary button/link), `.btn-danger` (bordered danger action that fills
+    with `--danger-solid` and white text when `data-armed` for the two-tap
+    confirm), `.chip` (mono export-format buttons). Ant Design primary
+    buttons use `colorPrimary = accentSolid`. Underlines are for inline prose
+    links only.
   - No explanatory copy: no leads or hints; a screen shows its content, its
     controls and its state (status, errors, empty states).
   - Ant Design for form controls only, themed through `ConfigProvider`;
-    layout, navigation and lists are CSS modules. A secondary action next to a
-    primary one is an underlined accent link.
-  - Motion: one curve (`--ease`), 0.15 s colour transitions, small entrances
-    (opacity, 6 px, 0.96 scale), `translateY(1px)` on press; all off under
-    `prefers-reduced-motion`.
-- Layout: desktop has a sticky side rail with the wordmark and navigation;
-  phones (≤ 860 px) get a blurred sticky top bar and a fixed bottom tab bar,
-  switched in CSS. When the page runs inside a frame (another app embeds it),
-  the rail and bars are hidden and a slim inline navigation row is shown, so
-  there is no second set of app chrome inside the host.
+    layout, navigation and lists are CSS modules.
+  - Motion: one curve (`--ease`), 0.15 s colour transitions, a short entrance
+    (opacity + 4 px translate, 0.25 s, no scale), `translateY(1px)` on press;
+    all off under `prefers-reduced-motion`.
+- Layout: desktop has a 232 px sticky side rail (sans wordmark with a small
+  square accent mark) and navigation with an `--accent-soft` active pill; the
+  content area is at most 1440 px wide. On the recording page below the
+  header, status and player, `.workbench` places summary and transcript side
+  by side at ≥ 1100 px (DOM order stays summary then transcript) and stacks
+  them below 1100 px. Phones (≤ 860 px) get a solid sticky top bar and a fixed
+  bottom tab bar, switched in CSS. When the page runs inside a frame (another
+  app embeds it), the rail and bars are hidden and a slim inline navigation
+  row is shown, so there is no second set of app chrome inside the host.
 - Phone first: tap targets ≥ 44 px, no hover-only actions, readable at 320 px
   width, long transcripts render without layout jank.
 

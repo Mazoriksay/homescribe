@@ -1,17 +1,16 @@
 /*
- * Home Hub design system (SPEC.md §11). The colours are mirrored for Ant
- * Design in theme/theme.ts; change both together.
+ * Studio workbench tokens (SPEC.md §11). Mirrored for Ant Design in
+ * theme/theme.ts and the initial theme-color values in index.html,
+ * public/theme-init.js and public/favicon.svg; change them together.
  */
 :root {
   --font-body: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-  --font-display:
-    'Sitka Heading', 'Sitka Text', Charter, 'Iowan Old Style', Georgia, 'Noto Serif', serif;
   --font-mono:
     'Cascadia Mono', 'Cascadia Code', ui-monospace, 'SF Mono', Consolas, 'Roboto Mono', monospace;
 
   --radius-s: 6px;
-  --radius-m: 10px;
-  --rail-width: 248px;
+  --radius-m: 8px;
+  --rail-width: 232px;
   --tabbar-height: 58px;
   --ease: cubic-bezier(0.2, 0, 0, 1);
 
@@ -30,30 +29,40 @@
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f4f2ed;
-  --bg-raised: #fbfaf7;
-  --bg-hover: #ebe8e0;
-  --text: #1d1b18;
-  --text-muted: #5f594f;
-  --text-faint: #7c756a;
-  --border: #dfdad0;
-  --accent: #a8481f;
-  --accent-soft: #f1e0d5;
-  --ok: #3f7d4e;
+  --bg: #f5f6f8;
+  --bg-raised: #ffffff;
+  --bg-hover: #eceff3;
+  --text: #161b22;
+  --text-muted: #56616e;
+  --text-faint: #6a7480;
+  --border: #d9dee5;
+  --accent: #1d4ed8;
+  --accent-solid: #1d4ed8;
+  --accent-soft: #e8effe;
+  --danger: #b42318;
+  --danger-solid: #b42318;
+  --danger-soft: #fef2f0;
+  --ok: #1f7a47;
+  --warn: #92400e;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #151412;
-  --bg-raised: #1d1c19;
-  --bg-hover: #262420;
-  --text: #ece8e0;
-  --text-muted: #a8a196;
-  --text-faint: #8a8378;
-  --border: #2e2c27;
-  --accent: #e38c5c;
-  --accent-soft: #3a251a;
-  --ok: #7fbf8c;
+  --bg: #101418;
+  --bg-raised: #171c22;
+  --bg-hover: #20262f;
+  --text: #e8ecf1;
+  --text-muted: #a5b0bd;
+  --text-faint: #8b96a4;
+  --border: #2a323d;
+  --accent: #6ea0ff;
+  --accent-solid: #2b63e0;
+  --accent-soft: #1b2d52;
+  --danger: #ff7b72;
+  --danger-solid: #b42318;
+  --danger-soft: #351c1f;
+  --ok: #4cc38a;
+  --warn: #fbbf24;
 }
 
 *,
@@ -89,8 +98,8 @@ p {
 
 h1,
 h2 {
-  font-family: var(--font-display);
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-weight: 650;
 }
 
 a {
@@ -132,36 +141,102 @@ button {
   background: var(--accent-soft);
 }
 
-/* Press feedback for every button, ours and Ant Design's. */
 button:active:not(:disabled) {
   transform: translateY(1px);
 }
 
-/* Page title, in the display face. */
 .page-title {
-  font-size: clamp(30px, 4.2vw, 42px);
-  line-height: 1.08;
-  letter-spacing: -0.022em;
+  font-family: var(--font-body);
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
-/* A secondary action next to a primary one: an underlined accent link. */
-.link-action {
+.btn-quiet,
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: var(--tap);
-  padding: 0 var(--space-1);
-  border: 0;
-  background: none;
-  color: var(--accent);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--bg-raised);
   font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color 0.15s var(--ease),
+    border-color 0.15s var(--ease),
+    color 0.15s var(--ease);
 }
 
-.link-action:disabled {
+.btn-quiet {
+  color: var(--text);
+}
+
+.btn-danger {
+  color: var(--danger);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-quiet:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+}
+
+.btn-danger[data-armed] {
+  border-color: var(--danger-solid);
+  background: var(--danger-solid);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-quiet:disabled,
+.btn-danger:disabled {
   color: var(--text-faint);
   cursor: default;
+  opacity: 0.7;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--bg-raised);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 0.15s var(--ease),
+    color 0.15s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 }
 
 .visually-hidden {
@@ -176,11 +251,10 @@ button:active:not(:disabled) {
   border: 0;
 }
 
-/* Small entrance for page content. */
 @keyframes enter {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.96);
+    transform: translateY(4px);
   }
 }
 

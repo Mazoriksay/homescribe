@@ -87,10 +87,14 @@ passed and what you could not run.
 - Every error response: `{ error: { code, message, details? } }`.
 - UI in English and Russian, Auto/Day/Night theme, phone-friendly (large tap
   targets, no hover-only actions), system fonts only (works offline on a LAN).
-  Visual language: the Home Hub design system (SPEC.md §11): warm gray plus a
-  rust accent, hairlines instead of cards, no shadows or gradients, no
-  explanatory copy, not the stock Ant Design look. Tokens live in
-  `apps/web/src/global.css` and are mirrored in `apps/web/src/theme/theme.ts`.
+  Visual language: studio workbench (SPEC.md §11): cool neutral surfaces with
+  crisp 1px borders, no shadows, gradients or glass; ink-blue accent
+  (`--accent-solid` for primary fills, `--accent` for links/timecodes) and red
+  reserved for destructive/failed states; sans headings and body, mono
+  timecodes; `.btn-quiet` / `.btn-danger` / `.chip` controls instead of bare
+  accent links for actions; no explanatory copy. Tokens live in
+  `apps/web/src/global.css`, mirrored in `apps/web/src/theme/theme.ts` (keep
+  `theme-color` in `index.html` and `public/theme-init.js` in sync too).
 - No npm script commits, pushes or bumps a version.
 - External services (ffmpeg, STT, LLM) stay behind interfaces; tests use
   fakes and must pass without a GPU, ffmpeg or network.

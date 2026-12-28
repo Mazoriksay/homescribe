@@ -50,7 +50,7 @@ export function StatusPanel({ recording }: { recording: Recording }) {
           {(job.error.code === 'DOWNLOAD_BLOCKED' ||
             job.error.code === 'DOWNLOAD_COOKIES_EXPIRED') && (
             <p className={styles.youtube}>
-              <Link to="/settings#youtube" className="link-action">
+              <Link to="/settings#youtube" className="btn-quiet">
                 {t('recording.connectYoutube')}
               </Link>{' '}
               <span>{t('recording.orUpload')}</span>
@@ -98,7 +98,7 @@ function CancelButton({ recordingId, jobId }: { recordingId: string; jobId: stri
   return (
     <button
       type="button"
-      className="link-action"
+      className="btn-danger"
       data-armed={armed || undefined}
       disabled={isLoading}
       onClick={() => {
@@ -121,7 +121,7 @@ function DeleteButton({ recordingId, disabled }: { recordingId: string; disabled
   return (
     <button
       type="button"
-      className="link-action"
+      className="btn-danger"
       data-armed={armed || undefined}
       disabled={disabled || isLoading}
       title={disabled ? t('recording.deleteBlocked') : undefined}

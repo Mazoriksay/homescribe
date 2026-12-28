@@ -24,7 +24,7 @@ export function RecordingHeader({ recording }: { recording: Recording }) {
       {draft === null ? (
         <div className={styles.titleRow}>
           <h1 className="page-title">{recording.title}</h1>
-          <button type="button" className="link-action" onClick={() => setDraft(recording.title)}>
+          <button type="button" className="btn-quiet" onClick={() => setDraft(recording.title)}>
             {t('recording.rename')}
           </button>
         </div>
@@ -48,7 +48,7 @@ export function RecordingHeader({ recording }: { recording: Recording }) {
             <Button type="primary" htmlType="submit" loading={isLoading}>
               {t('recording.save')}
             </Button>
-            <button type="button" className="link-action" onClick={() => setDraft(null)}>
+            <button type="button" className="btn-quiet" onClick={() => setDraft(null)}>
               {t('recording.cancel')}
             </button>
           </div>

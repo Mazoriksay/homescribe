@@ -42,7 +42,7 @@ export function SummaryInstructions() {
           >
             {t('settings.save')}
           </Button>
-          <button type="button" className="link-action" onClick={() => setDraft(null)}>
+          <button type="button" className="btn-quiet" onClick={() => setDraft(null)}>
             {t('settings.cancel')}
           </button>
         </div>
