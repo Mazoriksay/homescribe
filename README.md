@@ -16,7 +16,7 @@ locally; nothing leaves the machine unless you choose a cloud API.
 - **Transcripts you can use:** sentence-sized segments with clickable
   timestamps, full-text search across everything, copy as text.
 - **Summaries and to-dos** from the model you pick, with your own instructions
-  or ready-made presets (longer, shorter, quotes, a section on risks…). Long recordings are
+  or ready-made presets (meeting, lecture, YouTube review, tutorial, podcast and more). Long recordings are
   summarised in parts.
 - **Links too:** paste a video or audio link (YouTube and anything else
   yt-dlp supports); a small browser extension keeps YouTube signed in.
