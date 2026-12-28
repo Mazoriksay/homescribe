@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+### Fixed
+
+- Local Ollama summary requests now set an explicit output token budget
+  (`options.num_predict` on `/api/chat`, `max_tokens` on `/v1/chat/completions`)
+  derived from the context window and part size, bounding runaway repetition
+  loops without baking a small limit into model files. Cloud and non-Ollama
+  OpenAI-compatible servers are unchanged.
+
 ## [0.3.7] - 2026-12-28
 
 ### Added

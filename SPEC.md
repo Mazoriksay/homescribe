@@ -893,6 +893,12 @@ summarizing → done`; `downloading` only for a recording made from a link
   characters is about 1100 tokens of Russian and fits a 4096-token window
   with the system prompt, reasoning and the reply (measured with
   `gemma4:26b`: 2400 tokens in all; 12 000 characters ran out).
+  - Local Ollama requests cap reply length by `summaryOutputTokenBudget(window,
+chunkChars)` (75 % of the tokens left after reserving part tokens at 3.3
+    chars/token plus 350 tokens of overhead, clamped to 1024–4096): sent as
+    `options.num_predict` on native `/api/chat` and `max_tokens` on
+    `/v1/chat/completions` when the server is confirmed to be Ollama. Other
+    OpenAI-compatible servers and cloud APIs get no `max_tokens` field.
   - A reply with `finish_reason: "length"` was cut off by the window: that
     part is halved and each half summarized, down to 1000 characters, and
     only then the job fails with `LLM_CONTEXT_EXCEEDED` (lower

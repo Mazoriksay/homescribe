@@ -195,10 +195,18 @@ export function parseSummaryReply(content: string): SummaryResult | null {
  * and the partial results merged, because local servers often run with a
  * small context window that cannot be raised through this API.
  */
+export function summaryOutputTokenBudget(windowTokens: number, chunkChars: number): number {
+  return Math.min(
+    4096,
+    Math.max(1024, Math.floor((windowTokens - Math.ceil(chunkChars / 3.3) - 350) * 0.75)),
+  );
+}
+
 export class OpenAiSummarizer implements Summarizer {
   readonly model: string;
   /** Part size of the summary in progress. */
   private chunkChars = 4000;
+  private outputTokens = 1600;
   private ollamaFormatChecked: Promise<boolean> | null = null;
 
   constructor(private readonly options: OpenAiSummarizerOptions) {
@@ -230,9 +238,10 @@ export class OpenAiSummarizer implements Summarizer {
     };
 
     // Requests done and expected; halving and merge rounds add to `expected`.
-    const chunkChars =
-      this.options.chunkChars ?? chunkCharsForWindow((await this.options.window?.()) ?? 4096);
+    const windowTokens = this.options.ollamaContext ?? (await this.options.window?.()) ?? 4096;
+    const chunkChars = this.options.chunkChars ?? chunkCharsForWindow(windowTokens);
     this.chunkChars = chunkChars;
+    this.outputTokens = summaryOutputTokenBudget(windowTokens, chunkChars);
     const parts = splitText(transcript.text, chunkChars);
     const steps = { done: 0, expected: parts.length > 1 ? parts.length + 1 : 1, reported: 0 };
     const step = () => {
@@ -478,7 +487,11 @@ export class OpenAiSummarizer implements Summarizer {
               model: this.options.model,
               messages,
               stream: false,
-              options: { num_ctx: this.options.ollamaContext, temperature: 0.2 },
+              options: {
+                num_ctx: this.options.ollamaContext,
+                temperature: 0.2,
+                num_predict: this.outputTokens,
+              },
               ...(ollamaFormat ? { format: SUMMARY_FORMAT_SCHEMA } : {}),
             }
           : {
@@ -488,6 +501,7 @@ export class OpenAiSummarizer implements Summarizer {
               stream: false,
               ...(ollamaFormat
                 ? {
+                    max_tokens: this.outputTokens,
                     response_format: {
                       type: 'json_schema',
                       json_schema: { name: 'homescribe_summary', schema: SUMMARY_FORMAT_SCHEMA },
