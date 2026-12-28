@@ -305,13 +305,13 @@ export function AiBackendForm({ settings }: { settings: AiSettings }) {
             >
               {t('settings.save')}
             </Button>
-            <button type="button" className="link-action" onClick={onCancel}>
+            <button type="button" className="btn-quiet" onClick={onCancel}>
               {t('settings.cancel')}
             </button>
             {settings.source === 'saved' && (
               <button
                 type="button"
-                className="link-action"
+                className="btn-quiet"
                 disabled={resetting.isLoading}
                 onClick={() => void onReset()}
               >

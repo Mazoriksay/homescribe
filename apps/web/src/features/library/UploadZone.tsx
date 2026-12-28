@@ -59,7 +59,7 @@ export function UploadZone() {
                   {item.name}
                 </span>
                 {item.error ? (
-                  <button type="button" className="link-action" onClick={() => dismiss(item.key)}>
+                  <button type="button" className="btn-quiet" onClick={() => dismiss(item.key)}>
                     {t('library.upload.dismiss')}
                   </button>
                 ) : (

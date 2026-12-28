@@ -28,7 +28,7 @@ export function SummaryView({ recording }: { recording: Recording }) {
         {canRegenerate && (
           <button
             type="button"
-            className="link-action"
+            className="btn-quiet"
             disabled={isLoading}
             onClick={() => void createJob({ recordingId: recording.id, kind: 'summarize' })}
           >

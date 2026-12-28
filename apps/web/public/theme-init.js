@@ -25,5 +25,5 @@
   }
   if (framed) root.dataset.framed = '';
   var meta = document.querySelectorAll('meta[name="theme-color"]');
-  for (var i = 0; i < meta.length; i++) meta[i].content = dark ? '#151412' : '#f4f2ed';
+  for (var i = 0; i < meta.length; i++) meta[i].content = dark ? '#101418' : '#f5f6f8';
 })();

@@ -95,7 +95,7 @@ export function YouTubeSection() {
             cancelText={t('settings.cancel')}
             onConfirm={() => void remove()}
           >
-            <button type="button" className="link-action" disabled={removing}>
+            <button type="button" className="btn-danger" disabled={removing}>
               {t('settings.youtube.remove')}
             </button>
           </Popconfirm>
@@ -188,7 +188,7 @@ function CopyText({ text }: { text: string }) {
     <span className={styles.address}>
       <code>{text}</code>
       {typeof navigator.clipboard?.writeText === 'function' && (
-        <button type="button" className="link-action" onClick={() => void copy()}>
+        <button type="button" className="btn-quiet" onClick={() => void copy()}>
           {copied ? t('settings.youtube.copied') : t('settings.youtube.copy')}
         </button>
       )}
@@ -222,7 +222,7 @@ function ExtensionSteps({ pairing }: { pairing: Pairing }) {
       ) : (
         <span className={styles.muted}>
           {installed === false && t('settings.youtube.notInstalled')}{' '}
-          <button type="button" className="link-action" onClick={recheck}>
+          <button type="button" className="btn-quiet" onClick={recheck}>
             {t('settings.youtube.recheck')}
           </button>
         </span>

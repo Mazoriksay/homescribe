@@ -18,13 +18,25 @@
 }
 
 .wordmark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 0 12px;
-  font-family: var(--font-display);
-  font-size: 23px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--text);
   text-decoration: none;
+}
+
+.wordmark::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--accent-solid);
+  flex-shrink: 0;
 }
 
 .railNav {
@@ -59,9 +71,9 @@
 }
 
 .navItem[aria-current='page'] {
-  background: var(--bg-hover);
-  color: var(--text);
-  box-shadow: inset 2px 0 0 var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .icon {
@@ -78,9 +90,9 @@
 
 .main {
   width: 100%;
-  max-width: 1120px;
-  padding: 44px clamp(24px, 4.5vw, 64px) 80px;
-  animation: enter 0.5s var(--ease);
+  max-width: 1440px;
+  padding: 32px clamp(20px, 3vw, 40px) 64px;
+  animation: enter 0.25s var(--ease);
 }
 
 /* ---- phones: top bar + tab bar instead of the rail ---- */
@@ -109,9 +121,7 @@
     min-height: 52px;
     padding: env(safe-area-inset-top, 0px) calc(4px + env(safe-area-inset-right, 0px)) 0
       calc(4px + env(safe-area-inset-left, 0px));
-    background: color-mix(in srgb, var(--bg) 86%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--bg);
     border-bottom: 1px solid var(--border);
   }
 

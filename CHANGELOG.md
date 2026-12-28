@@ -15,6 +15,14 @@ source of truth for the version.
   leaves first. speaches still lets Whisper go after `STT_MODEL_TTL`, Ollama
   keeps the model for ten minutes.
 
+### Changed
+
+- Refreshed interface ("studio workbench"): neutral light and dark themes
+  with an ink-blue accent, clear bordered buttons instead of underlined
+  action links, red destructive actions and failed states, checklist-style
+  to-dos, calmer panels and a side-by-side summary and transcript layout on
+  wide screens.
+
 ## [0.3.5] - 2026-10-09
 
 ### Fixed

@@ -2,25 +2,29 @@
   display: grid;
   /* minmax(0, 1fr): wide content (segmented controls, long URLs) must not widen the page. */
   grid-template-columns: minmax(0, 1fr);
-  max-width: 760px;
+  gap: var(--space-4);
+  max-width: 840px;
 }
 
 .title {
-  padding-bottom: var(--space-5);
+  padding-bottom: var(--space-1);
 }
 
-/* Sections are rows of a reference book: separated by hairlines, no cards. */
 .section {
   display: grid;
   gap: var(--space-4);
-  padding: var(--space-5) 0 var(--space-6);
-  border-top: 1px solid var(--border);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--bg-raised);
 }
 
 .heading {
-  font-size: 22px;
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 650;
   letter-spacing: -0.01em;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
 /* A section's current state, read at a glance: label column, value column. */
@@ -80,7 +84,7 @@
 }
 
 .subheading {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 17px;
   font-weight: 600;
   line-height: 1.3;
@@ -96,8 +100,8 @@
   align-items: center;
   min-height: var(--tap);
   color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-weight: 500;
+  text-decoration: none;
   cursor: pointer;
   width: fit-content;
 }
