@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+### Added
+
+- YouTube format presets in Settings → Summaries, grouped apart from the
+  general presets (EN/RU): Review, Tutorial / guide, Podcast, News, Chapters,
+  No fluff and Shorts. They keep tasks limited to real assignments (never
+  subscribe/like requests) and never invent timestamps, which are absent
+  from the transcript text sent to the model.
+
 ## [0.3.6] - 2026-12-28
 
 ### Added

@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
-import { API_PREFIX, type AiSettingsPair } from '@homescribe/shared';
+import {
+  API_PREFIX,
+  SUMMARY_INSTRUCTIONS_MAX_LENGTH,
+  type AiSettingsPair,
+} from '@homescribe/shared';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { LibraryPage } from '../src/features/library/LibraryPage';
@@ -250,6 +254,35 @@ describe('SettingsPage', () => {
       .map(([r]) => r as Request)
       .find((r) => r.method === 'PUT' && r.url.endsWith('/settings/summary'))!;
     expect(await put.json()).toEqual({ instructions: draftText });
+  });
+
+  it('offers YouTube format presets that keep tasks clean and fit the length limit', async () => {
+    const fetchMock = mockApi([
+      { path: `${API_PREFIX}/settings/ai`, body: settings },
+      { path: `${API_PREFIX}/settings/summary`, body: { instructions: '' } },
+    ]);
+    renderPage(<SettingsPage />);
+    const field = (await screen.findByLabelText(
+      'Your instructions for summaries',
+    )) as HTMLTextAreaElement;
+    const youtubeGroup = screen.getByRole('group', { name: 'YouTube formats' });
+    for (const name of [
+      'Review',
+      'Tutorial / guide',
+      'Podcast',
+      'News',
+      'Chapters',
+      'No fluff',
+      'Shorts',
+    ]) {
+      fireEvent.click(within(youtubeGroup).getByRole('button', { name }));
+      expect(field.value.length).toBeLessThanOrEqual(SUMMARY_INSTRUCTIONS_MAX_LENGTH);
+      expect(field.value.toLowerCase()).toContain('actionitems');
+    }
+    fireEvent.click(within(youtubeGroup).getByRole('button', { name: 'Chapters' }));
+    expect(field.value).toContain('### ');
+    expect(field.value.toLowerCase()).toContain('timestamps');
+    expect(fetchMock.mock.calls.some(([r]) => (r as Request).method === 'PUT')).toBe(false);
   });
 
   it('checks for updates only when asked', async () => {
