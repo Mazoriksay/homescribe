@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
 ### Fixed
 
 - Settings → Context window no longer disappears or reverts on a slow Ollama
