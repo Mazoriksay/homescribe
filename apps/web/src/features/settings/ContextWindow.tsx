@@ -17,7 +17,7 @@ export function ContextWindow() {
   const t = useT();
   const id = useId();
   const locale = useLocale();
-  const { data } = useGetLlmContextQuery();
+  const { data } = useGetLlmContextQuery(undefined, { refetchOnMountOrArgChange: true });
   const { data: memory } = useGetAiMemoryQuery();
   const [save, { isLoading, isError }] = useSetLlmContextMutation();
   // The number field shows only when asked for, or when the saved value is not a preset.

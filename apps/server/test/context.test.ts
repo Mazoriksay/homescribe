@@ -93,4 +93,25 @@ describe('LlmContextService', () => {
     expect(await service.status()).toMatchObject({ supported: false, max: null, chunkChars: 9000 });
     await expect(service.set(8192)).rejects.toThrow(/only for a local Ollama/);
   });
+
+  it('keeps offering the window selector after a confirmed Ollama even if a later probe fails', async () => {
+    let failProbes = false;
+    const flaky = await startFakeOpenAi((req, res) => {
+      if (failProbes && (req.url === '/api/version' || req.url === '/api/show')) {
+        return res.writeHead(500).end('{"error":"busy"}');
+      }
+      if (req.url === '/api/version') return res.end('{"version":"0.40.1"}');
+      if (req.url === '/api/show') {
+        return res.end(JSON.stringify({ model_info: { 'qwen.context_length': 262144 } }));
+      }
+      if (req.url === '/api/ps') return res.end('{"models":[]}');
+      res.writeHead(404).end();
+    });
+    closers.push(flaky.close);
+    const { service } = setup({ baseUrl: flaky.baseUrl });
+
+    expect(await service.status()).toMatchObject({ supported: true, max: 262144 });
+    failProbes = true;
+    expect(await service.status()).toMatchObject({ supported: true, max: 262144 });
+  });
 });
