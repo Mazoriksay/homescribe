@@ -2,6 +2,12 @@
 
 ### Fixed
 
+- Settings → Context window no longer disappears or reverts on a slow Ollama
+  status probe: once a local server is confirmed as Ollama, that positive check
+  (and the model's maximum window) are cached for 5 minutes, and the settings
+  page refetches the context status on every open instead of keeping a stale
+  `supported: false` response in cache.
+
 - Local Ollama summary requests now set an explicit output token budget
   (`options.num_predict` on `/api/chat`, `max_tokens` on `/v1/chat/completions`)
   derived from the context window and part size, bounding runaway repetition

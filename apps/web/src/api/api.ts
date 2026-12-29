@@ -127,6 +127,7 @@ export const api = createApi({
     getLlmContext: build.query<LlmContext, void>({
       query: () => '/settings/llm-context',
       providesTags: ['LlmContext'],
+      keepUnusedDataFor: 0,
     }),
     setLlmContext: build.mutation<LlmContext, number | null>({
       query: (value) => ({ url: '/settings/llm-context', method: 'PUT', body: { value } }),

@@ -85,6 +85,31 @@ export async function ollamaLoadedWindow(
   }
 }
 
+const PROBE_CACHE_TTL_MS = 5 * 60_000;
+const positiveOllamaCache = new Map<string, number>();
+const modelMaxCache = new Map<string, { value: number; expiresAt: number }>();
+
+async function cachedPositiveIsOllama(baseUrl: string, apiKey: string | null): Promise<boolean> {
+  const key = `${baseUrl}\n${apiKey ?? ''}`;
+  if ((positiveOllamaCache.get(key) ?? 0) > Date.now()) return true;
+  const ok = await isOllama(baseUrl, apiKey);
+  if (ok) positiveOllamaCache.set(key, Date.now() + PROBE_CACHE_TTL_MS);
+  return ok;
+}
+
+async function cachedModelMax(
+  baseUrl: string,
+  apiKey: string | null,
+  model: string,
+): Promise<number | null> {
+  const key = `${baseUrl}\n${apiKey ?? ''}\n${model}`;
+  const hit = modelMaxCache.get(key);
+  if (hit && hit.expiresAt > Date.now()) return hit.value;
+  const value = await ollamaModelMax(baseUrl, apiKey, model);
+  if (value !== null) modelMaxCache.set(key, { value, expiresAt: Date.now() + PROBE_CACHE_TTL_MS });
+  return value;
+}
+
 /** Settings → Summaries → Context window, for a local Ollama (SPEC.md §7.5). */
 export class LlmContextService {
   constructor(
@@ -117,8 +142,8 @@ export class LlmContextService {
 
   async status(): Promise<LlmContext> {
     const { mode, baseUrl, apiKey, model } = this.settings.effective('llm');
-    const supported = mode === 'local' && (await isOllama(baseUrl, apiKey));
-    const max = supported ? await ollamaModelMax(baseUrl, apiKey, model) : null;
+    const supported = mode === 'local' && (await cachedPositiveIsOllama(baseUrl, apiKey));
+    const max = supported ? await cachedModelMax(baseUrl, apiKey, model) : null;
     const loaded = supported ? await ollamaLoadedWindow(baseUrl, apiKey, model) : null;
     const value = supported ? this.chosen() : null;
     const window = value ?? loaded ?? ASSUMED_WINDOW;

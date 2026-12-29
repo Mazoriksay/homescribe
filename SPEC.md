@@ -599,7 +599,13 @@ OpenAI-compatible API cannot change it. Settings → Summaries therefore has
 64k, 128k, 256k; only those the model supports) or typed in, between 2048
 and the model's own maximum (`POST /api/show`: `details.context_length`,
 else `model_info["<arch>.context_length"]`). It is stored in `app_settings`
-with the server and model it was chosen for and applies only to them.
+with the server and model it was chosen for and applies only to them (switching
+the summary model therefore shows that model's own setting, or "As in Ollama"
+when no size was saved for it). Once a local base URL is confirmed as Ollama,
+the positive Ollama check and the model maximum are cached for 5 minutes so a
+single slow probe does not flip `supported` to false and hide the selector;
+negative checks are never cached. The settings page refetches the context
+status on mount (`keepUnusedDataFor: 0`, `refetchOnMountOrArgChange`).
 With a size set, summaries go to Ollama's own `POST /api/chat` with
 `options.num_ctx` (and `done_reason: "length"` for a cut-off reply) instead
 of `/v1/chat/completions`. A larger window takes more video memory: when
