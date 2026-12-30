@@ -197,9 +197,113 @@ export function parseSummaryReply(content: string): SummaryResult | null {
  */
 export function summaryOutputTokenBudget(windowTokens: number, chunkChars: number): number {
   return Math.min(
-    4096,
+    6144,
     Math.max(1024, Math.floor((windowTokens - Math.ceil(chunkChars / 3.3) - 350) * 0.75)),
   );
+}
+
+const LIST_OR_HEADING_RE = /^(?:[-*•]\s|#{1,6}\s|\d+[.)]\s)/;
+
+function splitInlineNumberedLine(line: string): string[] {
+  if (line.startsWith('#')) return [line];
+  const matches = [...line.matchAll(/(?:^|\s)(\d{1,2})\.\s+\S/g)];
+  if (matches.length < 2) return [line];
+  const parts: string[] = [];
+  let last = 0;
+  for (const m of matches) {
+    const idx = m.index! + (m[0].startsWith(' ') ? 1 : 0);
+    if (idx > last) parts.push(line.slice(last, idx).trim());
+    last = idx;
+  }
+  if (last < line.length) parts.push(line.slice(last).trim());
+  return parts.filter(Boolean);
+}
+
+function splitLongProseLine(line: string): string[] {
+  if (line.length <= 1000 || LIST_OR_HEADING_RE.test(line)) return [line];
+  const sentences = line
+    .split(/(?<=[.!?…])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (sentences.length < 2) return [line];
+  const groups: string[][] = [];
+  let cur: string[] = [];
+  let curLen = 0;
+  for (const s of sentences) {
+    if (cur.length && curLen + 1 + s.length > 720) {
+      groups.push(cur);
+      cur = [];
+      curLen = 0;
+    }
+    cur.push(s);
+    curLen += (curLen ? 1 : 0) + s.length;
+  }
+  if (cur.length) {
+    const prev = groups[groups.length - 1];
+    const curText = cur.join(' ');
+    if (prev && curText.length < 80 && prev.join(' ').length + 1 + curText.length <= 980) {
+      prev.push(...cur);
+    } else {
+      groups.push(cur);
+    }
+  }
+  return groups.map((g) => g.join(' '));
+}
+
+export function normalizeSummaryLayout(summary: string): string {
+  const rawLines = summary.replace(/\r\n/g, '\n').split('\n');
+  const mid: string[] = [];
+  for (const raw of rawLines) {
+    const l = raw.trim();
+    if (!l) {
+      mid.push('');
+      continue;
+    }
+    const pieces = splitInlineNumberedLine(l).flatMap((p) => splitLongProseLine(p));
+    for (let i = 0; i < pieces.length; i++) {
+      const p = pieces[i]!;
+      mid.push(p);
+      const nextPiece = pieces[i + 1];
+      if (nextPiece && (LIST_OR_HEADING_RE.test(p) || LIST_OR_HEADING_RE.test(nextPiece)))
+        mid.push('');
+    }
+    if (pieces[pieces.length - 1]) mid.push('');
+  }
+  const compact: string[] = [];
+  for (const l of mid) {
+    if (l === '' && (compact.length === 0 || compact[compact.length - 1] === '')) continue;
+    compact.push(l);
+  }
+  while (compact.length && compact[compact.length - 1] === '') compact.pop();
+
+  const labelCounts = new Map<string, number>();
+  for (const l of compact) {
+    if (!l || LIST_OR_HEADING_RE.test(l)) continue;
+    const m = l.match(/^([A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё ]{0,18}):\s+\S/);
+    if (m)
+      labelCounts.set(
+        m[1]!.trim().toLowerCase(),
+        (labelCounts.get(m[1]!.trim().toLowerCase()) ?? 0) + 1,
+      );
+  }
+  const out: string[] = [];
+  for (const l of compact) {
+    let next = l;
+    if (l && !LIST_OR_HEADING_RE.test(l)) {
+      const m = l.match(/^([A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё ]{0,18}):\s+\S/);
+      if (m && (labelCounts.get(m[1]!.trim().toLowerCase()) ?? 0) >= 3) next = `- ${l}`;
+    }
+    const prev = out[out.length - 1] ?? '';
+    if (prev && out[out.length - 1] !== '') {
+      const isList = (s: string) => /^[-*•]\s/.test(s) || /^\d+[.)]\s/.test(s) || s.startsWith('#');
+      if (isList(next) !== isList(prev)) out.push('');
+    }
+    out.push(next);
+  }
+  return out
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 export class OpenAiSummarizer implements Summarizer {
@@ -273,7 +377,7 @@ export class OpenAiSummarizer implements Summarizer {
     onProgress?: (ratio: number) => void,
   ): SummaryResult {
     if (steps.reported < 1) onProgress?.(1);
-    return result;
+    return { ...result, summary: normalizeSummaryLayout(result.summary) };
   }
 
   /**

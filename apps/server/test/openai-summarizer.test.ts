@@ -6,6 +6,7 @@ import {
   retryAfterMs,
   splitText,
   summaryOutputTokenBudget,
+  normalizeSummaryLayout,
 } from '../src/llm/openai-summarizer';
 import { chatReply, startFakeOpenAi } from './support/fake-openai';
 
@@ -550,7 +551,7 @@ describe('OpenAiSummarizer', () => {
     expect(summaryOutputTokenBudget(4096, 4100)).toBe(
       Math.floor((4096 - Math.ceil(4100 / 3.3) - 350) * 0.75),
     );
-    expect(summaryOutputTokenBudget(16384, 4100)).toBe(4096);
+    expect(summaryOutputTokenBudget(16384, 4100)).toBe(6144);
     expect(summaryOutputTokenBudget(2048, 4000)).toBe(1024);
 
     const local = await startFakeOpenAi((_, res) =>
@@ -584,5 +585,69 @@ describe('OpenAiSummarizer', () => {
     });
     await otherSummarizer.summarize({ text: 'Short note.', language: 'en' });
     expect((other.received[0]!.json as Record<string, unknown>).max_tokens).toBeUndefined();
+  });
+});
+
+describe('normalizeSummaryLayout', () => {
+  it('puts inline numbered items on separate lines and keeps list blocks tight', () => {
+    const out = normalizeSummaryLayout(
+      'Overview text here.\n\n1. First point with details 2. Second point with details 3. Third point with details\n- Last bullet',
+    );
+    expect(out).toContain('1. First point with details\n\n2. Second point');
+    expect(out).not.toMatch(/1\..*2\./);
+    expect(out.replace(/\s+/g, ' ')).toContain('Overview text here. 1. First point');
+  });
+
+  it('splits walls of text at sentence boundaries without losing words or numbers', () => {
+    const text = Array.from(
+      { length: 40 },
+      (_, i) => `Fact number ${i + 10} costs ${(i + 1) * 50} rubles and matters today.`,
+    ).join(' ');
+    const out = normalizeSummaryLayout(text);
+    const lines = out.split('\n').filter(Boolean);
+    expect(lines.length).toBeGreaterThanOrEqual(3);
+    expect(Math.max(...lines.map((l) => l.length))).toBeLessThanOrEqual(1000);
+    expect(out.replace(/\s+/g, ' ').trim()).toBe(text);
+  });
+
+  it('turns repeated unbulleted label lines into bullets without touching content', () => {
+    const out = normalizeSummaryLayout(
+      'Факт: один факт про 20% роста.\n\nФакт: второй факт про 30 дней.\n\nФакт: третий факт про 5 человек.',
+    );
+    expect(out.split('\n').filter((l) => l.startsWith('- Факт: ')).length).toBe(3);
+    expect(out).toContain('- Факт: один факт про 20% роста.');
+  });
+
+  it('applies layout normalization in summarize results', async () => {
+    const wall = Array.from(
+      { length: 30 },
+      (_, i) => `Sentence ${i + 1} brings ${i * 12 + 10} units of data.`,
+    ).join(' ');
+    const srv = await startFakeOpenAi((_req, res) =>
+      res
+        .setHeader('content-type', 'application/json')
+        .end(JSON.stringify(chatReply(JSON.stringify({ summary: wall, actionItems: [] })))),
+    );
+    try {
+      const s = new OpenAiSummarizer({
+        baseUrl: srv.baseUrl,
+        model: 'm',
+        apiKey: null,
+        timeoutMs: 5000,
+        chunkChars: 4100,
+        ollamaFormat: false,
+      });
+      const r = await s.summarize({ text: 'Input text.', language: 'en' });
+      expect(
+        Math.max(
+          ...r.summary
+            .split('\n')
+            .filter(Boolean)
+            .map((l) => l.length),
+        ),
+      ).toBeLessThan(1000);
+    } finally {
+      await srv.close();
+    }
   });
 });

@@ -1,5 +1,17 @@
 ## [Unreleased]
 
+### Fixed
+
+- Local Ollama output token budget now caps at 6144 tokens instead of 4096
+  (same 75% window-headroom formula), so detailed final merges are less likely
+  to hit `finish_reason: "length"` and fall back to the brief format.
+
+- Final summaries pass through `normalizeSummaryLayout` before saving: inline
+  `1. ... 2. ...` runs move to separate lines, prose walls longer than 1000
+  characters split at sentence boundaries into ~720-character paragraphs, and
+  repeated unbulleted `Label:` lines (3 or more) become `- ` bullets. Only
+  whitespace and Markdown list markers change, never wording or numbers.
+
 ## [0.4.0] - 2026-12-29
 
 ### Fixed
