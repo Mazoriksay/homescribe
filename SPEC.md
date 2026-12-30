@@ -901,10 +901,15 @@ summarizing → done`; `downloading` only for a recording made from a link
   `gemma4:26b`: 2400 tokens in all; 12 000 characters ran out).
   - Local Ollama requests cap reply length by `summaryOutputTokenBudget(window,
 chunkChars)` (75 % of the tokens left after reserving part tokens at 3.3
-    chars/token plus 350 tokens of overhead, clamped to 1024–4096): sent as
+    chars/token plus 350 tokens of overhead, clamped to 1024–6144): sent as
     `options.num_predict` on native `/api/chat` and `max_tokens` on
     `/v1/chat/completions` when the server is confirmed to be Ollama. Other
     OpenAI-compatible servers and cloud APIs get no `max_tokens` field.
+  - Before returning, the final summary goes through `normalizeSummaryLayout`:
+    whitespace and Markdown markers only, never wording — inline `1. ... 2. ...`
+    runs move to separate lines, prose paragraphs longer than 1000 characters
+    split at sentence boundaries (target ~720 characters per paragraph), and
+    3+ unbulleted lines sharing the same short `Label:` prefix get a `- ` marker.
   - A reply with `finish_reason: "length"` was cut off by the window: that
     part is halved and each half summarized, down to 1000 characters, and
     only then the job fails with `LLM_CONTEXT_EXCEEDED` (lower
