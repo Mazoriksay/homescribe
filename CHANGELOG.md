@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-30
+
 ### Fixed
 
 - Local Ollama output token budget now caps at 6144 tokens instead of 4096
@@ -371,7 +373,9 @@
   Inside another app's frame the app hides its own chrome. Explanatory hints
   were removed from the pages.
 
-[Unreleased]: https://github.com/Mazoriksay/homescribe/compare/v0.3.5...HEAD
+[Unreleased]: https://github.com/Mazoriksay/homescribe/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/Mazoriksay/homescribe/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/Mazoriksay/homescribe/compare/v0.3.7...v0.4.0
 [0.3.5]: https://github.com/Mazoriksay/homescribe/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/Mazoriksay/homescribe/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/Mazoriksay/homescribe/compare/v0.3.2...v0.3.3
